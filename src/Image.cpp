@@ -1,6 +1,5 @@
 #include "Image.h"
 #include <fstream>
-#pragma once
 #include <string>
 #include <vector>
 using namespace std;
@@ -47,9 +46,44 @@ void Image::Write(const string& filename) {
     file.write(&header.bitsPerPixel, 1);
     file.write(&header.imageDescriptor, 1);
 
-    // Write pixels
+  
     for (unsigned int i = 0; i < pixels.size(); i++) {
         file.write((char*)&pixels[i].blue, 1);
         file.write((char*)&pixels[i].green, 1);
         file.write((char*)&pixels[i].red, 1);
     }
+}
+
+void Image::Multiply(const Image& bottomLayer) {
+    for (size_t i = 0; i < pixels.size(); i++) {
+        float redA = (float)this->pixels[i].red / 255.0f;
+        float redB = (float)bottomLayer.pixels[i].red / 255.0f;
+        this->pixels[i].red = (unsigned char)((redA * redB) * 255.0f + 0.5f);
+
+        float greenA = (float)this->pixels[i].green / 255.0f;
+        float greenB = (float)bottomLayer.pixels[i].green / 255.0f;
+        this->pixels[i].green = (unsigned char)((greenA * greenB) * 255.0f + 0.5f);
+
+        float blueA = (float)this->pixels[i].blue / 255.0f;
+        float blueB = (float)bottomLayer.pixels[i].blue / 255.0f;
+        this->pixels[i].blue = (unsigned char)((blueA * blueB) * 255.0f + 0.5f);
+
+    }
+}
+
+void Image::Subtract(const Image& topLayer) {
+    for (size_t i = 0; i < pixels.size(); i++) {
+        int resRed = (int)this->pixels[i].red - (int)topLayer.pixels[i].red;
+        if (resRed < 0) resRed = 0;
+        this->pixels[i].red = (unsigned char)resRed;
+
+        int resGreen = (int)this->pixels[i].green - (int)topLayer.pixels[i].green;
+        if (resGreen < 0) resGreen = 0;
+        this->pixels[i].green = (unsigned char)resGreen;
+
+        int resBlue = (int)this->pixels[i].blue - (int)topLayer.pixels[i].blue;
+        if (resBlue < 0) resBlue = 0;
+        this->pixels[i].blue = (unsigned char)resBlue;
+    }
+
+}

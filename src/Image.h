@@ -25,7 +25,7 @@ struct Pixel
     unsigned char red;
     unsigned char  green;
     unsigned char  blue;
-}
+};
 
 struct Image
 {
@@ -34,4 +34,4 @@ struct Image
 
     void Read(const string& filename);
     void Write(const string& filename);
-}
+};
