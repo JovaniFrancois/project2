@@ -43,5 +43,5 @@ struct Image
     void AddGreen(int amount);
     void ScaleChannels(float r, float g, float b);
 
-    void Flip180();
+    void flip();
 };

@@ -167,6 +167,6 @@ void Image::ScaleChannels(float rScale, float gScale, float bScale) {
     }
 }
 
-void Image::Flip180() {
+void Image::flip() {
     std::reverse(pixels.begin(), pixels.end());
 }
