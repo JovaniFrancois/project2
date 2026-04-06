@@ -2,6 +2,7 @@
 #include <fstream>
 #include <string>
 #include <vector>
+#include <algorithm>
 using namespace std;
 
 
@@ -86,4 +87,86 @@ void Image::Subtract(const Image& topLayer) {
         this->pixels[i].blue = (unsigned char)resBlue;
     }
 
+}
+
+void Image::Screen(const Image& topLayer) {
+    for (unsigned int i = 0; i < pixels.size(); i++) {
+
+        float a = (float)this->pixels[i].red / 255.0f;
+        float b = (float)topLayer.pixels[i].red / 255.0f;
+        this->pixels[i].red = (unsigned char)((1.0f - (1.0f - a) * (1.0f - b)) * 255.0f + 0.5f);
+
+        float ga = (float)this->pixels[i].green / 255.0f;
+        float gb = (float)topLayer.pixels[i].green / 255.0f;
+        this->pixels[i].green = (unsigned char)((1.0f - (1.0f - ga) * (1.0f - gb)) * 255.0f + 0.5f);
+
+        float ba = (float)this->pixels[i].blue / 255.0f;
+        float bb = (float)topLayer.pixels[i].blue / 255.0f;
+        this->pixels[i].blue = (unsigned char)((1.0f - (1.0f - ba) * (1.0f - bb)) * 255.0f + 0.5f);
+    }
+}
+
+void Image::Overlay(const Image& topLayer) {
+    for (unsigned int i = 0; i < pixels.size(); i++) {
+
+        float a = (float)topLayer.pixels[i].red / 255.0f;
+        float b = (float)this->pixels[i].red / 255.0f; 
+
+        if (b <= 0.5f) {
+            this->pixels[i].red = (unsigned char)((2.0f * a * b) * 255.0f + 0.5f);
+        } else {
+            this->pixels[i].red = (unsigned char)((1.0f - 2.0f * (1.0f - a) * (1.0f - b)) * 255.0f + 0.5f);
+        }
+
+        float ga = (float)topLayer.pixels[i].green / 255.0f;
+        float gb = (float)this->pixels[i].green / 255.0f;
+        if (gb <= 0.5f) {
+            this->pixels[i].green = (unsigned char)((2.0f * ga * gb) * 255.0f + 0.5f);
+        } else {
+            this->pixels[i].green = (unsigned char)((1.0f - 2.0f * (1.0f - ga) * (1.0f - gb)) * 255.0f + 0.5f);
+        }
+
+        float ba = (float)topLayer.pixels[i].blue / 255.0f;
+        float bb = (float)this->pixels[i].blue / 255.0f;
+        if (bb <= 0.5f) {
+            this->pixels[i].blue = (unsigned char)((2.0f * ba * bb) * 255.0f + 0.5f);
+        } else {
+            this->pixels[i].blue = (unsigned char)((1.0f - 2.0f * (1.0f - ba) * (1.0f - bb)) * 255.0f + 0.5f);
+        }
+    }
+}
+
+void Image::AddGreen(int amount) {
+    for (unsigned int i = 0; i < pixels.size(); i++) {
+        int g = (int)pixels[i].green + amount;
+        if (g > 255) g = 255;
+        if (g < 0) g = 0;
+        pixels[i].green = (unsigned char)g;
+    }
+}
+
+void Image::ScaleChannels(float rScale, float gScale, float bScale) {
+    for (unsigned int i = 0; i < pixels.size(); i++) {
+
+        float r = (float)pixels[i].red * rScale;
+        float g = (float)pixels[i].green * gScale;
+        float b = (float)pixels[i].blue * bScale;
+
+        if (r > 255.0f) r = 255.0f;
+        if (r < 0.0f) r = 0.0f;
+        
+        if (g > 255.0f) g = 255.0f;
+        if (g < 0.0f) g = 0.0f;
+
+        if (b > 255.0f) b = 255.0f;
+        if (b < 0.0f) b = 0.0f;
+
+        pixels[i].red = (unsigned char)(r + 0.5f);
+        pixels[i].green = (unsigned char)(g + 0.5f);
+        pixels[i].blue = (unsigned char)(b + 0.5f);
+    }
+}
+
+void Image::Flip180() {
+    std::reverse(pixels.begin(), pixels.end());
 }

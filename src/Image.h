@@ -23,8 +23,8 @@ struct Header
 struct Pixel
 {
     unsigned char red;
-    unsigned char  green;
-    unsigned char  blue;
+    unsigned char green;
+    unsigned char blue;
 };
 
 struct Image
@@ -34,4 +34,14 @@ struct Image
 
     void Read(const string& filename);
     void Write(const string& filename);
+
+    void Multiply(const Image& other);
+    void Subtract(const Image& other);
+    void Screen(const Image& other);
+    void Overlay(const Image& other);
+
+    void AddGreen(int amount);
+    void ScaleChannels(float r, float g, float b);
+
+    void Flip180();
 };
